@@ -1,0 +1,3 @@
+{
+  "example.greeting": { "type": "string", "label": "Greeting", "hint": "Shown at the top of the page.", "maxLength": 200, "default": "Hello from an extension", "placeholder": "Hello" }
+}

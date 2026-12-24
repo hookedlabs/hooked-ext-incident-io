@@ -1,0 +1,19 @@
+{
+  "id": "example",
+  "label": "Example",
+  "version": "0.1.0",
+  "api": 1,
+  "description": "A starting point for a hooked extension: a page, a setting, a tool and a session menu action.",
+  "icon": "zap",
+  "default": true,
+  "page": {
+    "key": "example",
+    "order": 200
+  },
+  "desktop": { "view": "view" },
+  "contributes": {
+    "sessionMenu": [
+      { "id": "example-note", "label": "Add a note", "icon": "zap", "post": "note", "when": "any" }
+    ]
+  }
+}

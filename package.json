@@ -1,0 +1,9 @@
+{
+  "name": "hooked-extension-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "check": "node scripts/check.mjs"
+  }
+}
