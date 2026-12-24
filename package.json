@@ -1,9 +1,9 @@
 {
-  "name": "hooked-extension-example",
+  "name": "hooked-ext-incident-io",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test test/",
-    "check": "node scripts/check.mjs"
+    "check": "HOOKED_INCIDENT_BIN=\"$PWD/test/fake-incident\" node scripts/check.mjs"
   }
 }

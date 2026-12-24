@@ -1,45 +1,39 @@
 /*
- * The extension's routes, under /api/example. Each key is a path below that prefix ('' is the
- * prefix itself), each value maps HTTP methods to handlers. `ctx` is hooked's API for extensions
- * (hooked server/ext/context.js): ctx.json, ctx.fail, ctx.readJson, ctx.settings, ctx.hookedDir…
- *   GET  /api/example        the notes, as JSON (what the tool reads)
- *   GET  /api/example/view   the desktop page (server/view.js)
- *   POST /api/example/view   the page's buttons and form
- *   POST /api/example/note   the session menu action: a note pointing to that session
+ * The routes, under /api/incident-io.
+ *   GET  /api/incident-io        what the connection can do and for whom (JSON)
+ *   GET  /api/incident-io/view   the desktop page (server/view.js), ?path= the view
+ *   POST /api/incident-io/view   the page's buttons and forms
  */
+import os from 'node:os';
+import * as svc from './server/incidents.js';
 import { createStore } from './server/store.js';
-import { pageView, pageAction } from './server/view.js';
-import { addNote } from './lib/notes.js';
+import { view, action } from './server/view.js';
 
 export default (ctx) => {
-  const base = createStore(ctx.hookedDir);
-  // Every write updates the count next to the page. `?.`: a hooked older than ctx.setBadge
-  // still loads the extension.
-  const store = { read: base.read, write: (notes) => { base.write(notes); ctx.setBadge?.({ count: notes.length }); } };
-  const greeting = () => ctx.settings()['example.greeting'] || 'Hello from an extension';
+  const store = createStore(ctx.dataDir);
+  const launch = (prompt) => new Promise((resolve, reject) => {
+    const cwd = ctx.settings()['incidentIo.project'] || ctx.home || os.homedir();
+    ctx.launchSession({ cwd, prompt }, (err, info) => (err ? reject(err) : resolve(info?.sessionId || null)));
+  });
+  const fail = (e) => ctx.json({ error: e.message || String(e) });
   return {
     '': {
-      GET: () => ctx.json({ notes: store.read() }),
+      GET: async (request) => ctx.json(await svc.status({ refresh: new URL(request.url).searchParams.has('refresh') })),
     },
     view: {
-      GET: () => ctx.json(pageView({ notes: store.read(), greeting: greeting() })),
-      POST: async (request) => {
+      GET: async (request) => {
         try {
-          return ctx.json(pageAction(await ctx.readJson(request), store));
+          return ctx.json(await view(svc, store, new URL(request.url).searchParams.get('path')));
         } catch (e) {
-          return ctx.json({ error: e.message || String(e) }, { status: e.code || 500 });
+          return ctx.json({ type: 'column', children: [{ type: 'empty', text: `incident.io: ${e.message || e}` }, { type: 'row', children: [{ type: 'button', label: 'Back', action: { view: '' } }] }] });
         }
       },
-    },
-    note: {
       POST: async (request) => {
-        const { sessionId } = (await ctx.readJson(request)) || {};
-        const notes = addNote(store.read(), `Note on session ${String(sessionId || '').slice(0, 8)}`);
-        notes[0].session = sessionId || null;
-        store.write(notes);
-        // A system notification in the apps; a click opens the page.
-        ctx.notify?.({ key: notes[0].id, title: 'Note added', body: notes[0].text, open: { view: '' } });
-        return ctx.json({ flash: 'Note added', open: { page: 'example' } });
+        try {
+          return ctx.json(await action(svc, store, launch, (await ctx.readJson(request)) || {}));
+        } catch (e) {
+          return fail(e);
+        }
       },
     },
   };

@@ -1,3 +1,4 @@
 {
-  "example.greeting": { "type": "string", "label": "Greeting", "hint": "Shown at the top of the page.", "maxLength": 200, "default": "Hello from an extension", "placeholder": "Hello" }
+  "incidentIo.notify": { "type": "bool", "strict": true, "label": "Notify new incidents", "hint": "A system notification for each new open incident, checked every 2 minutes.", "default": true },
+  "incidentIo.project": { "type": "string", "label": "Folder of new sessions", "hint": "Where \"Investigate in a session\" starts its session. Your home folder when empty.", "maxLength": 4000, "default": "", "placeholder": "~/code/infra" }
 }
