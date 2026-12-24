@@ -27,6 +27,21 @@ In hooked, open the Extensions page, then Install from git, and type:
 https://github.com/hookedlabs/hooked-ext-incident-io
 ```
 
+hooked lists the versions of the repository and installs the latest release. The detail view of
+the extension then offers "Update to vX.Y.Z" when a newer release is out.
+
+## Versions
+
+A release is a tag `vX.Y.Z` on `main`, with the same version in `extension.json`, and a GitHub
+release with its notes. hooked picks the newest tag that is not a pre-release (`v2.0.0-rc.1` is
+one), so a release candidate is only installed when someone picks it.
+
+```bash
+# after bumping "version" in extension.json on main
+git tag -s vX.Y.Z -m "incident.io for hooked X.Y.Z" && git push origin vX.Y.Z
+gh release create vX.Y.Z --title "X.Y.Z" --notes "What changed"
+```
+
 ## Settings
 
 | Setting | What it does |
