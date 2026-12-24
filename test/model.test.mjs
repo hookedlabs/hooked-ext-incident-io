@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SCOPES, listArgs, parseOrg, parsePinned, mergeBlock, defaultTarget, mergePlan, normalizeReference, newIncidents, incidentPrompt, leadOf, isOpen, nameOf } from '../lib/model.js';
+import { plain, SCOPES, listArgs, parseOrg, parsePinned, mergeBlock, defaultTarget, mergePlan, normalizeReference, newIncidents, incidentPrompt, leadOf, isOpen, nameOf } from '../lib/model.js';
 
 test('builds the list arguments of each scope', () => {
   const mine = SCOPES.find((s) => s.key === 'mine');
@@ -59,4 +59,8 @@ test('reads an incident: open or not, its lead, the prompt a session starts from
   assert.equal(leadOf(i).user, 'Ada');
   assert.equal(nameOf({ name: 'Grace' }), 'Grace');
   assert.match(incidentPrompt(i), /^Look into incident INC-1 "Down" \(https:\/\/x\/1\).*Read only/);
+});
+
+test('turns the Markdown of a summary into plain text', () => {
+  assert.equal(plain('- **Impact:** a `key` is [missing](https://x)'), '• Impact: a key is missing');
 });

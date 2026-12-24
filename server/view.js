@@ -9,7 +9,7 @@
  * `svc` is ./incidents.js (a stand-in in the tests); `store` keeps the sessions started on an
  * incident; `launch(prompt)` starts one and answers its id.
  */
-import { PAGE_SIZE, SCOPES, scopeOf, nameOf, isOpen, leadOf, incidentPrompt, mergeBlock, defaultTarget, mergePlan, normalizeReference, ago } from '../lib/model.js';
+import { PAGE_SIZE, SCOPES, scopeOf, nameOf, isOpen, leadOf, incidentPrompt, mergeBlock, defaultTarget, mergePlan, normalizeReference, ago, plain } from '../lib/model.js';
 
 const button = (label, action, extra = {}) => ({ type: 'button', label, action, ...extra });
 const post = (body, extra = {}) => ({ post: 'view', body, ...extra });
@@ -58,7 +58,7 @@ function listItem(i, st, scopeKey) {
     key: i.id,
     title: `${i.reference} · ${i.name}`,
     subtitle: [lead ? `Lead ${nameOf(lead.user)}` : 'No lead', `reported ${ago(i.reported_at)}`].join(' · '),
-    text: firstLine(i.summary, 240),
+    text: firstLine(plain(i.summary), 240),
     badges: badges(i, st),
     selectable: scopeKey === 'merged' ? true : !mergeBlock(i),
     actions: [button('Open', { view: `incident/${i.id}` })],
@@ -142,14 +142,14 @@ export async function incidentView(svc, store, id) {
       { type: 'section', title: `${d.reference} · ${d.name}`, actions: [back] },
       { type: 'row', children: badges(d, st).map((b) => ({ type: 'badge', ...b })) },
       d.merged_into ? { type: 'row', children: [text(`Merged into ${d.merged_into.reference} · ${d.merged_into.name}`, { tone: 'muted' }), button('Open', { view: `incident/${d.merged_into.id}` })] } : null,
-      summary ? text(summary) : { type: 'empty', text: 'No summary yet.' },
+      summary ? text(plain(summary)) : { type: 'empty', text: 'No summary yet.' },
       { type: 'row', children: [...acts, ...links] },
       sessions.length ? { type: 'section', title: 'Sessions on this incident' } : null,
       sessions.length ? { type: 'list', items: sessions.map((s) => ({ key: `s-${s.id}`, title: `Session ${s.id.slice(0, 8)}`, subtitle: `started ${ago(s.at)}`, actions: [button('Open', { open: { session: s.id } })] })) } : null,
       { type: 'section', title: 'Roles' },
       { type: 'list', items: roleItems(d, st, svc) },
       inv?.summary ? { type: 'section', title: `AI investigation · ${inv.status || ''}`.replace(/ · $/, '') } : null,
-      inv?.summary ? text(inv.summary) : null,
+      inv?.summary ? text(plain(inv.summary)) : null,
       alerts.length ? { type: 'section', title: `Alerts · ${alerts.length}` } : null,
       alerts.length ? { type: 'list', items: alerts.map((a, n) => ({ key: `a-${a.id || n}`, title: nameOf(a.title) || 'Alert', badges: [{ label: a.status || '?', tone: a.status === 'firing' ? 'error' : 'muted' }] })) } : null,
       updates.length ? { type: 'section', title: `Updates · ${d.updates_total_count ?? updates.length}` } : null,
@@ -159,7 +159,7 @@ export async function incidentView(svc, store, id) {
           key: `u-${n}`,
           title: nameOf(u.author) || 'Update',
           subtitle: [ago(u.at), nameOf(u.status), nameOf(u.severity)].filter(Boolean).join(' · '),
-          text: u.message || '',
+          text: plain(u.message),
         })),
       } : null,
       facts.length ? { type: 'section', title: 'Details' } : null,
