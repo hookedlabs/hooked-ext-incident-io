@@ -62,6 +62,9 @@ export async function status({ refresh = false } = {}) {
     s.hello = { at: Date.now(), value };
     return value;
   } catch (e) {
+    // A process started before the desktop app reached its backend (at login, after a sleep)
+    // stays alive with no incident tools: the next check starts a fresh one instead of asking it again.
+    s.client.close();
     return { available: false, reason: e.message || String(e) };
   }
 }
