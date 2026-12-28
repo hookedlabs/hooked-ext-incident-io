@@ -1,7 +1,7 @@
 {
   "id": "incident-io",
   "label": "incident.io",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "api": 1,
   "description": "Incidents from the incident.io desktop app: lists, detail, merge, roles, pin, and a session that investigates one. A count of your open incidents and a notification for each new one.",
   "icon": "warning",

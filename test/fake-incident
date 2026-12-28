@@ -6,7 +6,9 @@
 //   HOOKED_INCIDENT_BIN=scripts/fake-incident cargo run -- --snap /tmp/inc.png -- --page incidents
 //
 // FAKE_INCIDENT_READONLY=1 answers as a read-only connection; FAKE_INCIDENT_LOG=<file> appends
-// every tool call to a file, one JSON object per line.
+// every tool call to a file, one JSON object per line. FAKE_INCIDENT_OFFLINE=<file>: while that
+// file exists when the process starts, it serves no tools for its whole life, as the real binary
+// does when it starts before the desktop app reached its backend.
 
 import fs from 'node:fs';
 import readline from 'node:readline';
@@ -162,6 +164,7 @@ const incidents = [
 
 let pinned = null;
 const readonly = process.env.FAKE_INCIDENT_READONLY === '1';
+const offline = !!process.env.FAKE_INCIDENT_OFFLINE && fs.existsSync(process.env.FAKE_INCIDENT_OFFLINE);
 
 const find = (ref) => {
   const key = String(ref || '').replace(/^INC-/i, '');
@@ -339,6 +342,7 @@ function handle(msg) {
     case 'initialize':
       return { protocolVersion: p.protocolVersion, capabilities: { tools: {}, resources: {} }, serverInfo: { name: 'fake incident.io', version: '0' } };
     case 'tools/list':
+      if (offline) return { tools: [] };
       return { tools: TOOLS.map((name) => ({ name, description: name, inputSchema: { type: 'object' } })) };
     case 'resources/read':
       return { contents: [{ uri: p.uri, mimeType: 'text/markdown', text: CONFIG }] };
