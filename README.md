@@ -36,12 +36,6 @@ A release is a tag `vX.Y.Z` on `main`, with the same version in `extension.json`
 release with its notes. hooked picks the newest tag that is not a pre-release (`v2.0.0-rc.1` is
 one), so a release candidate is only installed when someone picks it.
 
-```bash
-# after bumping "version" in extension.json on main
-git tag -s vX.Y.Z -m "incident.io for hooked X.Y.Z" && git push origin vX.Y.Z
-gh release create vX.Y.Z --title "X.Y.Z" --notes "What changed"
-```
-
 ## Settings
 
 | Setting | What it does |
@@ -56,18 +50,4 @@ npm test                                  # model and page, against a fake incid
 HOOKED_CHECKOUT=../hooked npm run check   # loads the extension into a real hooked
 ```
 
-`test/fake-incident` stands in for `incident mcp`: the same MCP-over-stdio tools, on made-up
-incidents kept in memory. `FAKE_INCIDENT_READONLY=1` answers as a read-only connection, and
-`FAKE_INCIDENT_LOG=<file>` writes every tool call to a file. Point hooked at it with
-`HOOKED_INCIDENT_BIN=$PWD/test/fake-incident` to try the page without a real incident.
-
-## Files
-
-| File | What it is |
-|---|---|
-| `lib/client.js` | The MCP client of the incident.io binary: one process, one call at a time |
-| `lib/model.js` | Scopes, tool arguments, the organisation document, merge plans |
-| `server/incidents.js` | The reads and writes through the client |
-| `server/view.js` | The page: lists, detail, merge form, and its actions |
-| `server/index.js` | The background poll: badge and notifications |
-| `server/store.js` | The sessions started on each incident |
+Contributing: see [AGENTS.md](AGENTS.md).
